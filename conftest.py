@@ -5,7 +5,10 @@ from selenium.webdriver.firefox.options import Options as FirefoxOptions
 from webdriver_manager.chrome import ChromeDriverManager
 from webdriver_manager.firefox import GeckoDriverManager
 import allure
+import logging
 
+# Настраиваем логирование
+logger = logging.getLogger(__name__)
 
 def pytest_addoption(parser):
     # Добавляем опцию выбора браузера
@@ -57,12 +60,6 @@ def login(driver):
 
 
 @pytest.fixture(scope="function")
-def main_page(driver, login):
-    # Фикстура для главной страницы с авторизацией
-    return login
-
-
-@pytest.fixture(scope="function")
 def order_feed_page(driver):
     # Фикстура для страницы ленты заказов
     from pages.order_feed_page import OrderFeedPage
@@ -86,4 +83,4 @@ def pytest_runtest_makereport(item, call):
                 attachment_type=allure.attachment_type.PNG
             )
         except Exception as e:
-            print(f"Не удалось сделать скриншот: {e}")
+            logger.error(f"Не удалось сделать скриншот: {e}")

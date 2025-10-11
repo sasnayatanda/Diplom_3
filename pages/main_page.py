@@ -1,5 +1,8 @@
 from selenium.webdriver.common.by import By
 from .base_page import BasePage
+import allure
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 
 class MainPage(BasePage):
@@ -26,38 +29,47 @@ class MainPage(BasePage):
     ORDER_MODAL = (By.XPATH, "//div[contains(@class, 'Modal_modal_opened')]")
     ORDER_NUMBER = (By.XPATH, "//h2[contains(@class, 'Modal_modal__title')]")
 
+    @allure.step("Кликнуть на кнопку 'Конструктор'")
     def click_constructor(self):
         # Переходим в конструктор
         self.click_element(self.CONSTRUCTOR_BUTTON)
 
+    @allure.step("Кликнуть на кнопку 'Лента Заказов'")
     def click_order_feed(self):
         # Переходим в ленту заказов
         self.click_element(self.ORDER_FEED_BUTTON)
 
+    @allure.step("Кликнуть на кнопку 'Личный Кабинет'")
     def click_personal_account(self):
         # Переходим в личный кабинет
         self.click_element(self.PERSONAL_ACCOUNT_BUTTON)
 
+    @allure.step("Добавить булку в конструктор")
     def add_bun_to_constructor(self):
         # Добавляем булку в конструктор
         self.drag_and_drop(self.BUN_INGREDIENT, self.CONSTRUCTOR_DROP_AREA)
 
+    @allure.step("Добавить соус в конструктор")
     def add_sauce_to_constructor(self):
         # Добавляем соус в конструктор
         self.drag_and_drop(self.SAUCE_INGREDIENT, self.CONSTRUCTOR_DROP_AREA)
 
+    @allure.step("Добавить начинку в конструктор")
     def add_filling_to_constructor(self):
         # Добавляем начинку в конструктор
         self.drag_and_drop(self.FILLING_INGREDIENT, self.CONSTRUCTOR_DROP_AREA)
 
+    @allure.step("Кликнуть на ингредиент")
     def click_ingredient(self):
         # Кликаем на ингредиент для просмотра деталей
         self.click_element(self.BUN_INGREDIENT)
 
+    @allure.step("Закрыть модальное окно")
     def close_modal(self):
         # Закрываем модальное окно
         self.click_element(self.MODAL_CLOSE_BUTTON)
 
+    @allure.step("Проверить видимость модального окна")
     def is_modal_visible(self):
         # Проверяем видимость модального окна
         try:
@@ -66,6 +78,7 @@ class MainPage(BasePage):
         except:
             return False
 
+    @allure.step("Получить значение счетчика ингредиента")
     def get_ingredient_counter(self):
         # Получаем значение счетчика ингредиента
         try:
@@ -74,10 +87,12 @@ class MainPage(BasePage):
         except:
             return 0
 
+    @allure.step("Создать заказ")
     def create_order(self):
         # Создаем заказ
         self.click_element(self.ORDER_BUTTON)
 
+    @allure.step("Проверить создание заказа")
     def is_order_created(self):
         # Проверяем создание заказа
         try:
@@ -86,49 +101,46 @@ class MainPage(BasePage):
         except:
             return False
 
+    @allure.step("Получить номер заказа")
     def get_order_number(self):
         # Получаем номер заказа
         element = self.find_element(self.ORDER_NUMBER)
         return element.text
+    
+    @allure.step("Проверить видимость кнопки оформления заказа")
+    def is_order_button_visible(self):
+        # Проверяем видимость кнопки оформления заказа
+        try:
+            self.wait_for_element_visible(self.ORDER_BUTTON, 5)
+            return True
+        except:
+            return False
 
-    def drag_and_drop(self, source_locator, target_locator):
-        # Реализация drag and drop через JavaScript
-        source_element = self.find_element(source_locator)
-        target_element = self.find_element(target_locator)
+    @allure.step("Ожидать видимость модального окна")
+    def wait_for_modal_visible(self):
+        # Ожидаем видимость модального окна
+        self.wait_for_element_visible(self.INGREDIENT_DETAILS_MODAL)
         
-        self.driver.execute_script("""
-            function createEvent(typeOfEvent) {
-                var event = document.createEvent("CustomEvent");
-                event.initCustomEvent(typeOfEvent, true, true, null);
-                event.dataTransfer = {
-                    data: {},
-                    setData: function (key, value) {
-                        this.data[key] = value;
-                    },
-                    getData: function (key) {
-                        return this.data[key];
-                    }
-                };
-                return event;
-            }
-            
-            function dispatchEvent(element, event, transferData) {
-                if (transferData !== undefined) {
-                    event.dataTransfer = transferData;
-                }
-                if (element.dispatchEvent) {
-                    element.dispatchEvent(event);
-                } else if (element.fireEvent) {
-                    element.fireEvent("on" + event.type, event);
-                }
-            }
-            
-            var source = arguments[0];
-            var target = arguments[1];
-            var dragStartEvent = createEvent('dragstart');
-            dispatchEvent(source, dragStartEvent);
-            var dropEvent = createEvent('drop');
-            dispatchEvent(target, dropEvent, dragStartEvent.dataTransfer);
-            var dragEndEvent = createEvent('dragend');
-            dispatchEvent(source, dragEndEvent, dragStartEvent.dataTransfer);
-        """, source_element, target_element)
+    @allure.step("Ожидать исчезновение модального окна")
+    def wait_for_modal_invisible(self, time=5):
+        # Ожидаем исчезновение модального окна
+        try:
+            WebDriverWait(self.driver, time).until(
+                EC.invisibility_of_element_located(self.INGREDIENT_DETAILS_MODAL),
+                message="Модальное окно не исчезло"
+            )
+            return True
+        except:
+            return False
+
+    @allure.step("Ожидать увеличение счетчика ингредиента")
+    def wait_for_ingredient_counter_increase(self, initial_count, time=10):
+        # Ожидаем увеличение счетчика ингредиента
+        try:
+            WebDriverWait(self.driver, time).until(
+                lambda driver: self.get_ingredient_counter() > initial_count,
+                message="Счетчик ингредиента не увеличился"
+            )
+            return True
+        except:
+            return False
