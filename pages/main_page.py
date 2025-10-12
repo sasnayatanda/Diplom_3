@@ -1,8 +1,7 @@
 from selenium.webdriver.common.by import By
 from .base_page import BasePage
 import allure
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+
 
 
 class MainPage(BasePage):
@@ -125,10 +124,7 @@ class MainPage(BasePage):
     def wait_for_modal_invisible(self, time=5):
         # Ожидаем исчезновение модального окна
         try:
-            WebDriverWait(self.driver, time).until(
-                EC.invisibility_of_element_located(self.INGREDIENT_DETAILS_MODAL),
-                message="Модальное окно не исчезло"
-            )
+            self.wait_for_element_invisible(self.INGREDIENT_DETAILS_MODAL, time)
             return True
         except:
             return False
@@ -137,9 +133,10 @@ class MainPage(BasePage):
     def wait_for_ingredient_counter_increase(self, initial_count, time=10):
         # Ожидаем увеличение счетчика ингредиента
         try:
-            WebDriverWait(self.driver, time).until(
+            self.wait_for_condition(
                 lambda driver: self.get_ingredient_counter() > initial_count,
-                message="Счетчик ингредиента не увеличился"
+                time,
+                "Счетчик ингредиента не увеличился"
             )
             return True
         except:

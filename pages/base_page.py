@@ -63,6 +63,22 @@ class BasePage:
     def execute_script(self, script, *args):
         # Выполняем JavaScript-скрипт
         return self.driver.execute_script(script, *args)
+    
+    @allure.step("Ожидать исчезновение элемента: {locator}")
+    def wait_for_element_invisible(self, locator, time=10):
+        # Ожидаем исчезновение элемента
+        return WebDriverWait(self.driver, time).until(
+            EC.invisibility_of_element_located(locator),
+            message=f"Элемент не исчез: {locator}"
+        )
+
+    @allure.step("Ожидать выполнение условия")
+    def wait_for_condition(self, condition, time=10, message="Условие не выполнено"):
+        # Ожидаем выполнение кастомного условия
+        return WebDriverWait(self.driver, time).until(
+            condition,
+            message=message
+        )
 
     @allure.step("Выполнить drag-and-drop из {source_locator} в {target_locator}")
     def drag_and_drop(self, source_locator, target_locator):
